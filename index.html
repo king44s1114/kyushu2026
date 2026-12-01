@@ -1068,7 +1068,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
   <section class="view" id="v-wx" hidden>
     <h2>天氣預抓</h2>
     <div class="alert" id="wxNote"></div>
-    <div class="card"><div class="eyebrow">每日預估</div><p class="sub">一週內的預報比較準，只顯示預報；更遠的日子附上往年平均當參考。打開手冊會自動更新（<span id="wxStamp">連不上時顯示上次的數字</span>）。</p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="card"><div class="eyebrow">每日預估</div><p class="sub">一週內的預報比較準，只顯示預報；更遠的日子附上往年平均當參考。<br>更新時間：<span id="wxStamp">11/30</span></p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
     <div class="grid2">
       <div class="mini"><b>洋蔥式穿搭</b><p>發熱衣＋毛衣＋防風外套，室內暖氣很強，要能隨時脫。</p></div>
@@ -1930,7 +1930,7 @@ function renderWx(){
   $('#wxNote').innerHTML=dl>10?`<b>現在距離出發還有 ${dl} 天</b>，預報還不準，先當作打包的參考。`:dl>0?`<b>快出發了！</b>打包前再看一下預估。`:`<b>旅途中</b>打開手冊就是最新預估。`;
   const ti=todayIdx(),cut=ti>=0?Math.max(0,WX.findIndex(w=>w[0]===DAYS[ti].d)):0,shown=wxShowPast?WX:WX.slice(cut);
   const pastBtn=cut>0?`<button type="button" class="wxpast" data-wxpast>${wxShowPast?'收起已經過去的日子':`已經過去的 ${cut} 天收起來了，點這裡看`}</button>`:'';
-  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=pastBtn+shown.map(w=>{
+  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp}$('#wxDays').innerHTML=pastBtn+shown.map(w=>{
     const a=ACCU[w[0]],g=GFS[w[0]],near=a&&wxAhead(w[0])<=7,mp=near&&WXP[w[0]]&&WXP[w[0]].length>1?WXP[w[0]]:null;
     const fc=mp?mp.map(p=>wxLine(p[0],p[1],p[2],p[3],p[4])).join(''):a?wxLine('',a[0],f2c(a[2]),f2c(a[1]),g?g[3]:null,near?null:[w[5],w[4]]):'';
     const norm=near?'':`<p class="norm">虛線框是往年 12 月平均 ${Math.round(w[5])}°～${Math.round(w[4])}°</p>`;
@@ -1988,6 +1988,8 @@ box.appendChild(e)}})();
   const iso=d=>'2026-'+d.replace('/','-');
   const jst=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   if(jst>'2026-12-22')return;
+  /* 先套用上次成功抓到的預報（在日本沒網路時也看得到最近一次的數字） */
+  try{const c=JSON.parse(localStorage.getItem('kyu-wxcache')||'null');if(c&&c.stamp){Object.assign(ACCU,c.ACCU||{});Object.assign(GFS,c.GFS||{});if(typeof WXP==='object')Object.assign(WXP,c.WXP||{});window.__wxStamp=c.stamp;if(c.ts&&Date.now()-c.ts<60*60e3)return}}catch(e){}
   const todo=DAYS7.filter(d=>iso(d)>=jst);if(!todo.length)return;
   const code2zh=c=>c==null?null:c<=1?'晴':c===2?'晴時多雲':c===3?'多雲':c<=48?'有霧':c<=57?'毛毛雨':(c>=66&&c<=67)||(c>=71&&c<=77)||(c>=85&&c<=86)?'下雪':c<=65?'下雨':c<=82?'陣雨':c>=95?'雷雨':'多雲';
   const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
@@ -1995,26 +1997,28 @@ box.appendChild(e)}})();
   const arr=j=>Array.isArray(j)?j:[j];
   const urlA=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&models=ecmwf_ifs025,gfs_seamless&timezone=Asia%2FTokyo&forecast_days=16`;
   const start=jst>'2026-12-16'?jst:'2026-12-16';
-  const urlB=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&models=gfs05&timezone=Asia%2FTokyo&start_date=${start}&end_date=2026-12-22`;
+  /* 系集（31 組）很耗 API 額度：只在還有日子超過 10 天時才抓，而且只抓 4 個住宿城市 */
+  const far=todo.some(d=>(Date.parse(iso(d))-Date.parse(jst))/864e5>10);
+  const P4=PTS.slice(0,4),urlB=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${P4.map(p=>p[1]).join(",")}&longitude=${P4.map(p=>p[2]).join(",")}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&models=gfs05&timezone=Asia%2FTokyo&start_date=${start}&end_date=2026-12-22`;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(()=>null);
-  Promise.all([get(urlA),get(urlB)]).then(([A,B])=>{
+  Promise.all([get(urlA),far?get(urlB):Promise.resolve(null)]).then(([A,B])=>{
     if(!A&&!B)return;
     // one point, one day -> g:[lo,hi,rain%] from the GFS ensemble; a:[desc,hi,lo] from ECMWF, then GFS, then the ensemble median
     const calc=(i,day)=>{
       let bLo=null,bHi=null,bRain=null;
-      if(B){const b=arr(B)[i],k=b&&b.daily&&b.daily.time?b.daily.time.indexOf(day):-1;
+      if(B&&i<4){const b=arr(B)[i],k=b&&b.daily&&b.daily.time?b.daily.time.indexOf(day):-1;
         if(k>=0){const pick=p=>Object.keys(b.daily).filter(x=>x===p||x.startsWith(p+'_member')).map(x=>b.daily[x][k]);
           bHi=med(pick('temperature_2m_max'));bLo=med(pick('temperature_2m_min'));
           const pr=pick('precipitation_sum').filter(v=>v!=null);if(pr.length)bRain=Math.round(pr.filter(v=>v>1).length/pr.length*100)}}
-      let hi=null,lo=null,desc=null;
+      let hi=null,lo=null,desc=null,aRain=null;
       /* 單一模式超過 10 天只是其中一種可能，改用 31 組系集的中位數 */
       const ahead=Math.round((Date.parse(day)-Date.parse(jst))/864e5);
       if(A&&ahead<=10){const a=arr(A)[i],k=a&&a.daily&&a.daily.time?a.daily.time.indexOf(day):-1;
         if(k>=0)for(const m of ['ecmwf_ifs025','gfs_seamless']){const v=f=>{const s=a.daily[f+'_'+m];return s?s[k]:null};
-          if(v('temperature_2m_max')!=null&&v('temperature_2m_min')!=null){hi=v('temperature_2m_max');lo=v('temperature_2m_min');desc=code2zh(v('weather_code'));
+          if(v('temperature_2m_max')!=null&&v('temperature_2m_min')!=null){hi=v('temperature_2m_max');lo=v('temperature_2m_min');desc=code2zh(v('weather_code'));aRain=v('precipitation_probability_max');if(aRain==null){const o=m==='ecmwf_ifs025'?'gfs_seamless':'ecmwf_ifs025',s=a.daily['precipitation_probability_max_'+o];aRain=s?s[k]:null}
             if(desc==null){const o=m==='ecmwf_ifs025'?'gfs_seamless':'ecmwf_ifs025',s=a.daily['weather_code_'+o];desc=code2zh(s?s[k]:null)}break}}}
       if(hi==null&&bHi!=null){hi=bHi;lo=bLo;desc=bRain!=null&&bRain>=50?'可能下雨':'多雲'}
-      return {g:bLo!=null&&bHi!=null&&bRain!=null?[R(bLo),R(bHi),bRain]:null,a:hi!=null&&lo!=null?[desc||'多雲',R(hi),R(lo)]:null};
+      return {g:bLo!=null&&bHi!=null&&bRain!=null?[R(bLo),R(bHi),bRain]:hi!=null&&lo!=null?[R(lo),R(hi),R(aRain)]:null,a:hi!=null&&lo!=null?[desc||'多雲',R(hi),R(lo)]:null};
     };
     let changed=false;
     for(const d of todo){
@@ -2028,7 +2032,8 @@ box.appendChild(e)}})();
     }
     if(!changed)return;
     const t=new Date(Date.now()+9*3600e3),stamp=(t.getUTCMonth()+1)+'/'+t.getUTCDate()+' '+String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');
-    window.__wxStamp=stamp;const s=document.getElementById('wxStamp');if(s)s.textContent=stamp+' 抓取';
+    window.__wxStamp=stamp;const s=document.getElementById('wxStamp');if(s)s.textContent=stamp;
+    try{localStorage.setItem('kyu-wxcache',JSON.stringify({ACCU,GFS,WXP:typeof WXP==='object'?WXP:{},stamp,ts:Date.now()}))}catch(e){}
     const v=(location.hash||'#today').slice(1);
     if(v==='today'&&typeof renderToday==='function')renderToday();
     if(v==='wx'&&typeof renderWx==='function')renderWx();
