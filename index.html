@@ -1096,7 +1096,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
     </div></div>
 
     <div class="card"><h3>結帳時</h3><div class="tips">
-      <div class="tip"><i>1</i><span><b>同店同日未稅滿 ¥5,000</b> 才能退，出示護照</span></div>
+      <div class="tip"><i>1</i><span><b>同店同日未稅滿 ¥5,000</b> 才能退（一般商品和藥妝食品合併算），出示護照</span></div>
       <div class="tip"><i>2</i><span>刷卡選「日圓」，不要選台幣</span></div>
       <div class="tip"><i>3</i><span>掃收據或店內 QR Code 登記退款方式；只在收據帶出的網址填卡號，驗證碼不給任何人</span></div>
       <div class="tip"><i>4</i><span>在日本要吃要用的，和要帶回台灣的<b>分開結帳</b></span></div>
@@ -1115,7 +1115,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
       <div class="tips">
         <div class="tip"><i>1</i><span>到海關免稅 KIOSK 刷護照，或連機場 Wi-Fi 用 Visit Japan Web 線上確認，都要在安檢前</span></div>
         <div class="tip"><i>2</i><span>先託運才刷 KIOSK，萬一紅燈時商品在行李裡，整筆退不到</span></div>
-        <div class="tip"><i>3</i><span>要領日圓現金：結帳時就要選「機場領現金」，綠燈後到國際線 3F 的 <b>Cash Japan</b>（機台 6:00–21:00），扣退稅額 10%，最低 ¥100、最高 ¥500</span></div>
+        <div class="tip"><i>3</i><span>要領日圓現金：結帳時就要選「機場領現金」，綠燈後到國際線 3F 的 <b>Cash Japan</b>（07:00–21:00），扣退款額約 10%</span></div>
       </div>
     </div>
 
@@ -1123,15 +1123,18 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
       <div style="overflow-x:auto"><table>
         <thead><tr><th>店家</th><th>手續費</th><th>福岡領現金</th></tr></thead>
         <tbody>
-          <tr><td>唐吉訶德、Bic Camera、鶴羽、大國藥妝</td><td class="num">免費</td><td>可以</td></tr>
+          <tr><td>唐吉訶德、Bic Camera、鶴羽、大國藥妝、山田電機</td><td class="num">免費</td><td>可以</td></tr>
           <tr><td>松本清、Cocokara Fine</td><td class="num">0.33%</td><td>可以</td></tr>
+          <tr><td>HANDS</td><td class="num">0.5%</td><td>可以</td></tr>
           <tr><td>UNIQLO、GU</td><td class="num">1%</td><td>可以</td></tr>
-          <tr><td>無印良品</td><td class="num">1.3%</td><td>可以</td></tr>
-          <tr><td>Yodobashi（博多）、大丸、阪急、高島屋</td><td class="num">2.3%</td><td>可以</td></tr>
+          <tr><td>無印良品</td><td class="num">1.3%</td><td>可以（運河城店除外）</td></tr>
+          <tr><td>Yodobashi 博多、AMU PLAZA 博多、博多阪急、博多丸井</td><td class="num">約 2.3%</td><td>可以</td></tr>
+          <tr><td>大丸福岡天神、岩田屋三越</td><td class="num">約 2.3%</td><td><b style="color:var(--holly)">不行</b>，退卡或支付 App</td></tr>
+          <tr><td>博多運河城（PIE VAT 店家）、LaLaport 福岡</td><td class="num">1.5% 起</td><td><b style="color:var(--holly)">不行</b>，運河城另扣匯款費 4.25%</td></tr>
           <tr><td>AEON 永旺夢樂城</td><td class="num">1.5%</td><td><b style="color:var(--holly)">不行</b>，退到信用卡</td></tr>
         </tbody>
       </table></div>
-      <p class="sub">手續費以未稅金額計；高島屋依金額遞減。唐吉訶德免收的是店家手續費，機場領現金仍另扣。資料整理至 11/10，分店可能不同，Outlet 各店平台不一，以收據為準。回台後退到信用卡約 1–2 週，沒收到找店家或退稅平台。</p>
+      <p class="sub">手續費以未稅金額計；百貨多是「稅額的 23%」，約等於未稅 2.3%。唐吉訶德免收的是店家手續費，機場領現金仍另扣。資料整理至 12/1，很多藥妝的費率是旅客回報、官方沒公布；同一家連鎖不同分店的平台可能不同，以收據為準。回台後退到信用卡約 1–2 週，沒收到找店家或退稅平台。</p>
     </div>
 
     <div class="card"><h3>退稅試算</h3>
@@ -1143,34 +1146,36 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
       </div>
       <div class="field2"><label for="tShop">在哪裡買</label><select id="tShop">
         <optgroup label="J-TaxRefund：福岡可領現金">
-          <option value="p:0" data-pf="jt" selected>唐吉訶德、Bic Camera、鶴羽、大國、SunDrug（免費）</option>
+          <option value="p:0" data-pf="jt" selected>唐吉訶德、Bic Camera、鶴羽、大國、山田電機（免費）</option>
           <option value="p:0.33" data-pf="jt">松本清、Cocokara Fine（0.33%）</option>
           <option value="p:1" data-pf="jt">UNIQLO、GU、東武百貨（1%）</option>
           <option value="p:1" data-pf="jt">札幌藥妝（1%，結帳時折回）</option>
-          <option value="p:1.3" data-pf="jt">無印良品（1.3%）</option>
+          <option value="p:1.3" data-pf="jt">無印良品（1.3%，運河城店除外）</option>
           <option value="p:1.65" data-pf="jt">伊藤洋華堂（1.65%）</option>
           <option value="pi:2.15" data-pf="jt">松屋銀座（含稅價 2.15%）</option>
-          <option value="p:4" data-pf="jt">駿河屋（4%）</option>
+          <option value="p:4" data-pf="jt">駿河屋（最多 4%，依分店）</option>
         </optgroup>
         <optgroup label="JPrefund：福岡可領現金（要先選現金）">
+          <option value="p:0.5" data-pf="jp">HANDS（0.5%）</option>
           <option value="pi:1.1" data-pf="jp">阿卡將本舖（含稅價 1.1%）</option>
           <option value="p:1.18" data-pf="jp">Welcia 威爾夏（1.18%）</option>
-          <option value="p:2.5" data-pf="jp">思夢樂（2.5%）</option>
+          <option value="p:2.5" data-pf="jp">思夢樂（1–2.5%，依分店）</option>
           <option value="p:3.5" data-pf="jp">Fancl（3.5%）</option>
-          <option value="f:320" data-pf="jp">3COINS（每筆 ¥320）</option>
+          <option value="f:320" data-pf="jp">3COINS（每筆約 ¥320，可能已調降）</option>
         </optgroup>
         <optgroup label="Global Blue：福岡可領現金">
-          <option value="p:1.55" data-pf="gb">三越伊勢丹、丸井、阪神（1.55%）</option>
-          <option value="p:1.6" data-pf="gb">SUGI 藥局（1.6%）</option>
-          <option value="p:2.3" data-pf="gb">Yodobashi、大丸、松坂屋、阪急（2.3%）</option>
-          <option value="p:2.3" data-pf="gb">高島屋（2.3% 起，依金額遞減）</option>
+          <option value="p:2.3" data-pf="gb">Yodobashi 博多、AMU PLAZA 博多、博多阪急、博多丸井（約 2.3%）</option>
+          <option value="p:1.6" data-pf="gb">SUGI 藥局（1.6%，也有每筆 ¥160 的說法）</option>
+          <option value="p:2.3" data-pf="gb">高島屋（約 2.3%，未稅滿 100 萬起約 2.1%）</option>
           <option value="f:210" data-pf="gb">EDION 愛電王（每筆 ¥210）</option>
         </optgroup>
         <optgroup label="福岡領不到現金">
+          <option value="p:2.3" data-pf="gbnc">大丸福岡天神、岩田屋三越（約 2.3%）</option>
+          <option value="pr:1.5:4.25" data-pf="pie">博多運河城 PIE VAT 店家（1.5%＋匯款費 4.25%）</option>
           <option value="p:1.5" data-pf="planet">AEON 永旺夢樂城（Planet，1.5%）</option>
-          <option value="p:1.5" data-pf="pie">三井 Outlet、LaLaport（PIE VAT，1.5%）</option>
+          <option value="p:1.5" data-pf="pie">三井 Outlet、LaLaport 福岡（PIE VAT，1.5% 起）</option>
           <option value="p:1.55" data-pf="pie">SHIBUYA109（PIE VAT，1.55%）</option>
-          <option value="p:2.1" data-pf="ocean">Animate（Ocean，2.1%）</option>
+          <option value="p:2.1" data-pf="ocean">Animate（Ocean，約 2.1%，可能另收提領費）</option>
         </optgroup>
         <optgroup label="其他">
           <option value="custom" data-pf="any">其他店家，自己輸入 %</option>
@@ -1183,7 +1188,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
         <li><span>店家／平台手續費</span><span id="tFee">¥0</span></li>
         <li><span>機場現金手續費</span><span id="tCash">¥0</span></li>
       </ul>
-      <p class="sub">Cash Japan 扣退稅額的 10%（最低 ¥100、最高 ¥500）。費率依 11/10 前報導整理，結帳時以退款頁面為準。</p>
+      <p class="sub">Cash Japan 官方寫扣退款額的 10%，可能有上下限但沒公布金額，這裡用 10% 估。費率依 12/1 前的官方公告與旅客回報整理，結帳時以退款頁面為準。</p>
     </div>
 
     <div class="card"><h3>福岡可領現金的平台</h3>
@@ -1916,7 +1921,7 @@ function renderWx(){
   const lo=0,hi=16,pct=v=>(v-lo)/(hi-lo)*100;
   {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=WX.map(w=>`<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc"><div class="tnum"><span class="lo">${w[5].toFixed(1)}°</span><span class="hi">${w[4].toFixed(1)}°</span></div><div class="tbar"><i style="left:${pct(w[5])}%;width:${pct(w[4])-pct(w[5])}%"></i></div><p>平年值／參考觀測站：${w[3]}</p>${ACCU[w[0]]?`<div class="accu ${/雨/.test(ACCU[w[0]][0])?'rain':''}">${wxIcon(ACCU[w[0]][0])}<span>${ACCU[w[0]][0]}</span><b>${f2c(ACCU[w[0]][2])}°～${f2c(ACCU[w[0]][1])}°</b></div>`:''}${GFS[w[0]]?`<div class="accu gfs"><span class="gtag">GFS</span><span>${GFS[w[0]][0]}・雨 ${GFS[w[0]][3]}%</span><b>${GFS[w[0]][1]}°～${GFS[w[0]][2]}°</b></div>`:''}<span class="wear">${w[6]}</span></div></div>`).join('');
 }
-const TPF={jt:['J-TaxRefund',1],jp:['JPrefund',1],gb:['Global Blue',1],planet:['Global Tax Free-Planet',0],pie:['PIE VAT',0],ocean:['Ocean',0],any:['看收據上的平台',1]};
+const TPF={jt:['J-TaxRefund',1],jp:['JPrefund',1],gb:['Global Blue',1],planet:['Global Tax Free-Planet',0],gbnc:['Global Blue（這家店不提供現金）',0],pie:['PIE VAT',0],ocean:['Ocean',0],any:['看收據上的平台',1]};
 function taxCalc(){
   const opt=$('#tShop').options[$('#tShop').selectedIndex],pf=TPF[opt.dataset.pf]||TPF.any,sv=$('#tShop').value;
   $('#tPf').textContent='退稅平台：'+pf[0];
@@ -1928,11 +1933,12 @@ function taxCalc(){
   let fee=0;
   if(sv==='custom')fee=Math.round(ex*(parseFloat($('#tCustom').value)||0)/100);
   else if(sv.startsWith('pi:'))fee=Math.round((ex+tax)*parseFloat(sv.slice(3))/100);
+  else if(sv.startsWith('pr:')){const [a,b]=sv.slice(3).split(':').map(parseFloat);const f1=Math.round(ex*a/100);fee=f1+Math.round(Math.max(0,tax-f1)*b/100)}
   else if(sv.startsWith('p:'))fee=Math.round(ex*parseFloat(sv.slice(2))/100);
   else if(sv.startsWith('f:'))fee=parseFloat(sv.slice(2));
   fee=Math.min(fee,tax);
   const after=tax-fee;let cash=0;
-  if($('#tWay').value==='cj'&&after>0)cash=Math.min(after,Math.min(500,Math.max(100,Math.round(after*0.1/50)*50)));
+  if($('#tWay').value==='cj'&&after>0)cash=Math.min(after,Math.round(after*0.1/50)*50);
   const under=amt>0&&ex<5000,net=under?0:after-cash;
   $('#tNet').textContent=yen(net);$('#tTax').textContent=yen(tax);
   $('#tWarn').textContent=under?'未稅不到 ¥5,000，不能退（同店同日可合計）':'';
