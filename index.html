@@ -1989,8 +1989,18 @@ box.appendChild(e)}})();
   const jst=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   if(jst>'2026-12-22')return;
   /* 先套用上次成功抓到的預報（在日本沒網路時也看得到最近一次的數字） */
-  try{const c=JSON.parse(localStorage.getItem('kyu-wxcache')||'null');if(c&&c.stamp){Object.assign(ACCU,c.ACCU||{});Object.assign(GFS,c.GFS||{});if(typeof WXP==='object')Object.assign(WXP,c.WXP||{});window.__wxStamp=c.stamp;if(c.ts&&Date.now()-c.ts<60*60e3)return}}catch(e){}
+  const applyWx=c=>{Object.assign(ACCU,c.ACCU||{});Object.assign(GFS,c.GFS||{});if(typeof WXP==='object')Object.assign(WXP,c.WXP||{});window.__wxStamp=c.stamp};
+  const rerender=()=>{const s=document.getElementById('wxStamp');if(s)s.textContent=window.__wxStamp;const v=(location.hash||'#today').slice(1);if(v==='today'&&typeof renderToday==='function')renderToday();if(v==='wx'&&typeof renderWx==='function')renderWx()};
+  let cacheTs=0;
+  try{const c=JSON.parse(localStorage.getItem('kyu-wxcache')||'null');if(c&&c.stamp){applyWx(c);cacheTs=c.ts||0}}catch(e){}
   const todo=DAYS7.filter(d=>iso(d)>=jst);if(!todo.length)return;
+  /* 先讀 GitHub 每小時抓好的 weather.json（大家同一份）；讀不到、而且手機上的資料超過一小時，才自己去抓 */
+  fetch('weather.json?v='+Math.floor(Date.now()/300000),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(J=>{
+    if(J&&J.ACCU&&J.stamp){if((J.ts||0)>cacheTs){applyWx(J);try{localStorage.setItem('kyu-wxcache',JSON.stringify(J))}catch(e){}rerender()}if(Date.now()-(J.ts||0)<3*3600e3)return}
+    if(Date.now()-cacheTs<60*60e3)return;
+    direct();
+  });
+  function direct(){
   const code2zh=c=>c==null?null:c<=1?'晴':c===2?'晴時多雲':c===3?'多雲':c<=48?'有霧':c<=57?'毛毛雨':(c>=66&&c<=67)||(c>=71&&c<=77)||(c>=85&&c<=86)?'下雪':c<=65?'下雨':c<=82?'陣雨':c>=95?'雷雨':'多雲';
   const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
   const R=v=>v==null?null:Math.round(v);
@@ -2038,6 +2048,7 @@ box.appendChild(e)}})();
     if(v==='today'&&typeof renderToday==='function')renderToday();
     if(v==='wx'&&typeof renderWx==='function')renderWx();
   });
+  }
 })();
 
 /* init */
