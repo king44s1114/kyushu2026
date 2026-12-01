@@ -538,6 +538,9 @@ nav.tabs{bottom:var(--cut)}
 .phfull .ex{font-size:clamp(20px,6vw,40px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
 .phfull .zh{font-size:16px;color:#555}
 .phfull .x{position:absolute;bottom:24px;font-size:14px;color:#777}
+/* past weather days */
+.wxpast{all:unset;cursor:pointer;display:block;text-align:center;font-size:13px;color:var(--mute);padding:8px;border:1px dashed var(--line);border-radius:12px}
+.wxpast:focus-visible{outline:2px solid var(--gold)}
 </style>
 
 <div class="app">
@@ -1912,11 +1915,15 @@ function todayWxHTML(d){
   ${w?`<div class="tip"><i>!</i><span>${esc(w[6])}</span></div>`:''}
   <p class="sub">打開手冊時自動抓最新預報，詳細看「天氣」分頁。</p></div>`;
 }
+let wxShowPast=false;
+document.addEventListener('click',e=>{if(e.target.closest('[data-wxpast]')){wxShowPast=!wxShowPast;renderWx()}});
 function renderWx(){
   const dl=daysLeft();
   $('#wxNote').innerHTML=dl>10?`<b>現在距離出發還有 ${dl} 天</b>，預報還不準，先當作打包的參考。`:dl>0?`<b>快出發了！</b>打包前再看一下預估。`:`<b>旅途中</b>打開手冊就是最新預估。`;
   const lo=0,hi=16,pct=v=>(v-lo)/(hi-lo)*100;
-  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=WX.map(w=>`<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc"><div class="tnum"><span class="lo">${w[5].toFixed(1)}°</span><span class="hi">${w[4].toFixed(1)}°</span></div><div class="tbar"><i style="left:${pct(w[5])}%;width:${pct(w[4])-pct(w[5])}%"></i></div><p>平年值／參考觀測站：${w[3]}</p>${ACCU[w[0]]?`<div class="accu ${/雨/.test(ACCU[w[0]][0])?'rain':''}">${wxIcon(ACCU[w[0]][0])}<span>${ACCU[w[0]][0]}</span><b>${f2c(ACCU[w[0]][2])}°～${f2c(ACCU[w[0]][1])}°</b></div>`:''}${GFS[w[0]]?`<div class="accu gfs"><span class="gtag">GFS</span><span>${GFS[w[0]][0]}・雨 ${GFS[w[0]][3]}%</span><b>${GFS[w[0]][1]}°～${GFS[w[0]][2]}°</b></div>`:''}<span class="wear">${w[6]}</span></div></div>`).join('');
+  const ti=todayIdx(),cut=ti>=0?Math.max(0,WX.findIndex(w=>w[0]===DAYS[ti].d)):0,shown=wxShowPast?WX:WX.slice(cut);
+  const pastBtn=cut>0?`<button type="button" class="wxpast" data-wxpast>${wxShowPast?'收起已經過去的日子':`已經過去的 ${cut} 天收起來了，點這裡看`}</button>`:'';
+  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=pastBtn+shown.map(w=>`<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc"><div class="tnum"><span class="lo">${w[5].toFixed(1)}°</span><span class="hi">${w[4].toFixed(1)}°</span></div><div class="tbar"><i style="left:${pct(w[5])}%;width:${pct(w[4])-pct(w[5])}%"></i></div><p>平年值／參考觀測站：${w[3]}</p>${ACCU[w[0]]?`<div class="accu ${/雨/.test(ACCU[w[0]][0])?'rain':''}">${wxIcon(ACCU[w[0]][0])}<span>${ACCU[w[0]][0]}</span><b>${f2c(ACCU[w[0]][2])}°～${f2c(ACCU[w[0]][1])}°</b></div>`:''}${GFS[w[0]]?`<div class="accu gfs"><span class="gtag">GFS</span><span>${GFS[w[0]][0]}・雨 ${GFS[w[0]][3]}%</span><b>${GFS[w[0]][1]}°～${GFS[w[0]][2]}°</b></div>`:''}<span class="wear">${w[6]}</span></div></div>`).join('');
 }
 const TPF={jt:['J-TaxRefund',1],jp:['JPrefund',1],gb:['Global Blue',1],planet:['Global Tax Free-Planet',0],gbnc:['Global Blue（這家店不提供現金）',0],pie:['PIE VAT',0],ocean:['Ocean',0],any:['看收據上的平台',1]};
 function taxCalc(){
