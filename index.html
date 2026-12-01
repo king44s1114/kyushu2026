@@ -519,6 +519,8 @@ nav.tabs{bottom:var(--cut)}
 .mycar b{color:var(--holly)}
 @media (max-width:340px){.sosgrid{grid-template-columns:1fr}}
 /* hotel jp info */
+.tonight{background:var(--fog);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tonight .hjp{margin-top:2px}
 .hjp{margin-top:6px;display:flex;flex-direction:column;gap:3px;font-size:13px}
 .hjp .jn{font-size:16px;font-weight:800;color:var(--ink)}
 .hjp .rd{color:var(--mute)}
@@ -1205,7 +1207,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
         <div class="tip"><i>1</i><span><b>原地不動</b>，不要自己到處找，等大家回來找你</span></div>
         <div class="tip"><i>2</i><span>打電話或 LINE 給領隊；手機沒網路，請店員或車站人員幫忙打</span></div>
         <div class="tip"><i>3</i><span>聯絡不上又等不到人：到<b>下一個集合地點</b>等；不知道在哪，就回<b>今晚住的飯店大廳</b></span></div>
-        <div class="tip"><i>4</i><span>每天帶一張當晚飯店的名片（有日文地址），迷路時拿給計程車司機或警察看</span></div>
+        <div class="tip"><i>4</i><span>迷路時，打開手冊「今天」頁或下面的「住宿」，把飯店的<b>日文名稱和地址</b>直接給計程車司機或警察看</span></div>
       </div>
     </div>
 
@@ -1538,7 +1540,7 @@ function renderSos(){const box=$('#sosBox');if(!box)return;
     <label>同車的人<input id="inMates" type="text" autocomplete="off" placeholder="例如：媽媽、阿姨" value="${esc(store.get('carMates',''))}"></label>
   </div>`}
 function sosMiniHTML(d){
-  return `<div class="card"><h3>緊急時</h3>${sosBtns()}${myCarHTML()}<p class="sub">走散了：原地不動，打給領隊；聯絡不上就到下一個集合地點，或到${esc(backupSpot(d))}。</p><button class="btn" data-go="notes">走散、東西掉了怎麼辦</button></div>`}
+  return `<div class="card"><h3>緊急時</h3>${sosBtns()}${myCarHTML()}<p class="sub">走散了：原地不動，打給領隊；聯絡不上就到下一個集合地點，或到${esc(backupSpot(d))}。</p>${(()=>{const h=(DAYS.find(x=>x.d===d)||{}).hotel;return HOTEL_JP[h]?`<div class="tonight"><p class="sub">今晚的飯店（給司機或警察看）</p>${hjpHTML(h)}</div>`:""})()}<button class="btn" data-go="notes">走散、東西掉了怎麼辦</button></div>`}
 document.addEventListener('input',e=>{if(e.target.id==='inLeader')store.set('leaderTel',e.target.value);if(e.target.id==='inMates')store.set('carMates',e.target.value)});
 document.addEventListener('change',e=>{if(e.target.id==='inLeader'||e.target.id==='inMates')renderSos()});
 document.addEventListener('click',e=>{const b=e.target.closest('.carpick [data-car]');if(!b)return;const n=+b.dataset.car;store.set('myCar',store.get('myCar',0)===n?0:n);renderSos()});
