@@ -518,6 +518,13 @@ nav.tabs{bottom:var(--cut)}
 .mycar{font-size:14px}
 .mycar b{color:var(--holly)}
 @media (max-width:340px){.sosgrid{grid-template-columns:1fr}}
+/* hotel jp info */
+.hjp{margin-top:6px;display:flex;flex-direction:column;gap:3px;font-size:13px}
+.hjp .jn{font-size:16px;font-weight:800;color:var(--ink)}
+.hjp .rd{color:var(--mute)}
+.hjp .ad{color:var(--ink)}
+.hjp a{color:var(--gold);font-family:var(--f-mono);font-weight:700;text-decoration:none}
+.hrow:has(.hjp){align-items:flex-start}
 </style>
 
 <div class="app">
@@ -1237,6 +1244,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
     <div id="reminds" style="display:flex;flex-direction:column;gap:10px"></div>
 
     <h2>住宿</h2>
+    <p class="sub">日文名稱和地址可以直接拿給計程車司機看，電話點一下就能撥。</p>
     <div class="card hl" id="hotels"></div>
 
     <h2>每日預算</h2>
@@ -1656,13 +1664,20 @@ function renderNotes(){
   const ar=activeRemind(daysLeft());
   $('#reminds').innerHTML=REMIND.map(r=>`<div class="card remind${r.k===ar?' active':''}"><div class="rh"><h3>${r.t}</h3><span>${r.k===ar?'現在':`12/${16-r.k}`}</span></div><ul>${r.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 }
+const HOTEL_JP={
+ '長崎萬豪酒店':['長崎マリオットホテル','ながさき マリオット ホテル','〒850-0058 長崎県長崎市尾上町1-1',[['095-895-9995','']]],
+ 'JR大倉豪斯登堡飯店':['ホテルオークラJRハウステンボス','ほてる おーくら じぇいあーる はうすてんぼす','〒859-3296 長崎県佐世保市ハウステンボス町10番',[['0956-58-7111','']]],
+ '界 別府':['界 別府','かい べっぷ','〒874-0920 大分県別府市北浜2-14-29',[['050-3134-8092','9:30–18:00'],['0977-76-5572','夜間・緊急']]],
+ '福岡蒙特利拉蘇瑞酒店':['ホテルモントレ ラ・スール福岡','ほてる もんとれ ら・すーる ふくおか','〒810-0041 福岡県福岡市中央区大名2-8-27',[['092-726-7111','']]],
+};
+const hjpHTML=n=>{const h=HOTEL_JP[n];if(!h)return'';return `<div class="hjp"><span class="jn" lang="ja">${h[0]}</span><span class="rd" lang="ja">${h[1]}</span><span class="ad" lang="ja">${h[2]}</span><span>${h[3].map(([t,l])=>`<a href="tel:+81${t.replace(/-/g,'').slice(1)}">${t}</a>${l?`<span class="rd">（${l}）</span>`:''}`).join('<br>')}</span></div>`};
 $('#hotels').innerHTML=[
  ['12/16','長崎萬豪酒店','不含早餐','退房時付款'],
  ['12/17','JR大倉豪斯登堡飯店','含早餐','退房時付款'],
  ['12/18','界 別府','一泊二食（含晚餐、早餐）',''],
  ['12/19–21','福岡蒙特利拉蘇瑞酒店','不含早餐；住宿稅每間 ¥1,200（¥200×2 人×3 晚，已含在預算）',''],
  ['12/22','溫暖的家','',''],
-].map(h=>`<div class="hrow"><span class="d">${h[0]}</span><span class="nm">${h[1]}${h[2]?`<br><span class="code">${h[2]}</span>`:''}</span>${h[3]?`<span class="badge">${h[3]}</span>`:''}</div>`).join('');
+].map(h=>`<div class="hrow"><span class="d">${h[0]}</span><span class="nm">${h[1]}${h[2]?`<br><span class="code">${h[2]}</span>`:''}${hjpHTML(h[1])}</span>${h[3]?`<span class="badge">${h[3]}</span>`:''}</div>`).join('');
 
 /* ---------- meet ---------- */
 const MEET_PRE={'12/16':['06:00','到桃園機場第二航廈','08:00 起飛，機場捷運來不及，請搭計程車或預約接送']};
