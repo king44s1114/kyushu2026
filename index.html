@@ -527,6 +527,17 @@ nav.tabs{bottom:var(--cut)}
 .hjp .ad{color:var(--ink)}
 .hjp a{color:var(--gold);font-family:var(--f-mono);font-weight:700;text-decoration:none}
 .hrow:has(.hjp){align-items:flex-start}
+/* phrases */
+.phr{display:flex;flex-direction:column;gap:8px}
+.phr button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;background:var(--fog);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.phr button:focus-visible{outline:2px solid var(--gold)}
+.phr .ja{font-size:18px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.phr .zh{font-size:13px;color:var(--mute)}
+.phfull{position:fixed;inset:0;z-index:99;background:#fffdf6;color:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:24px;text-align:center;cursor:pointer}
+.phfull .ja{font-size:clamp(30px,9vw,64px);font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+.phfull .ex{font-size:clamp(20px,6vw,40px);font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.phfull .zh{font-size:16px;color:#555}
+.phfull .x{position:absolute;bottom:24px;font-size:14px;color:#777}
 </style>
 
 <div class="app">
@@ -1223,6 +1234,12 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
       </div>
     </div>
 
+    <div class="card">
+      <h3>給日本人看的句子</h3>
+      <p class="sub">點一下會放大成全螢幕，直接把手機給對方看。</p>
+      <div class="phr" id="phraseBox"></div>
+    </div>
+
     <h2>航班</h2>
     <div class="card hl">
       <div class="hrow"><span class="d">12/16</span><span class="nm"><b>BR106</b> 桃園 T2 08:00 → 福岡 11:15</span><span class="badge">去程</span></div>
@@ -1273,6 +1290,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
 
     <h2>旅途須知</h2>
     <div class="grid2">
+      <div class="mini"><b>時差</b><p>日本比台灣快 1 小時。手冊上的時間都是日本時間，下飛機先確認手機時間。</p></div>
       <div class="mini"><b>冬季保暖</b><p>12 月九州偏冷，豪斯登堡、稻佐山晚上在戶外，建議洋蔥式穿搭。</p></div>
       <div class="mini"><b>新幹線大行李</b><p>長寬高合計超過 160cm 要先預約有行李空間的座位，否則加收 ¥1,000。</p></div>
       <div class="mini"><b>計程車</b><p>一台最多 4 人，10 人要分 3 台，集合時請先分好車。</p></div>
@@ -1414,7 +1432,7 @@ const DAYS=[
   ['19:40','計程車到淵神社纜車站','約 ¥1,700–2,100，4 人一台'],
   ['19:50','稻佐山夜景','纜車來回 ¥1,900'],
   ['21:00','計程車回飯店','約 6 分鐘，¥1,000–1,200'],
- ],tips:['博多換 JR PASS：代表排隊，收到群組通知就馬上回排隊處報到，沒通知就繼續逛','今晚把在家裝好的 2–3 天衣物包，放進同房共用的中途行李箱','稻佐山晚上風大，帶好外套與手套']},
+ ],tips:['日本比台灣快 1 小時：下飛機先確認手機時間已經變成日本時間','博多換 JR PASS：代表排隊，收到群組通知就馬上回排隊處報到，沒通知就繼續逛','今晚把在家裝好的 2–3 天衣物包，放進同房共用的中途行李箱','稻佐山晚上風大，帶好外套與手套']},
  {d:'12/17',alert:['入住必做','到 2F 寄物櫃檯交寄宅急便；衣物包留在中途行李箱，不要寄走'],w:'四',city:'長崎 → 豪斯登堡',hotel:'JR大倉豪斯登堡飯店',ev:[
   ['09:00','長崎萬豪自助早餐（加購）','¥5,500，可打 65 折（¥3,575）',['opt']],
   ['09:00','路面電車 1 系統（赤迫方面）到平和公園','約 10 分鐘，¥150'],
@@ -1490,7 +1508,8 @@ const DAYS=[
 const TAGN={must:'必搭',resv:'已訂位',opt:'自選',pay:'現場付款',ship:'宅急便'};
 const YEAR=2026;
 const dayDate=i=>{const [m,d]=DAYS[i].d.split('/');return new Date(YEAR,+m-1,+d)};
-const now=()=>new Date();
+/* 一律用日本時間（UTC+9）計算，手機時區沒切換也不會差 1 小時 */
+const now=()=>{const d=new Date();return new Date(d.getTime()+(d.getTimezoneOffset()+540)*60000)};
 function todayIdx(){const n=now();for(let i=0;i<DAYS.length;i++){const x=dayDate(i);if(x.getFullYear()===n.getFullYear()&&x.getMonth()===n.getMonth()&&x.getDate()===n.getDate())return i}return -1}
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t);return m?(+m[1])*60+(+m[2]):null};
 
@@ -1661,7 +1680,27 @@ $('#addRow').onclick=()=>{if(rows.length>=4){toast('最多 4 種尺寸');return}
 $('#share').addEventListener('input',calc);$('#rate').addEventListener('input',calc);
 
 /* ---------- notes ---------- */
+const PHRASES=[
+ ['道に迷いました。この番号に電話してください。','我迷路了，請幫我打這支電話','tel'],
+ ['この住所までお願いします。','請載我到這個地址（給計程車司機看）','hotel'],
+ ['トイレはどこですか？','廁所在哪裡？'],
+ ['日本語が話せません。','我不會說日文'],
+ ['救急車を呼んでください。','請幫我叫救護車'],
+ ['落とし物をしました。','我的東西掉了'],
+ ['免税できますか？','這個可以免稅嗎？'],
+ ['カードで払えますか？','可以刷卡嗎？'],
+];
+function phraseExtra(k){
+  if(k==='tel'){const t=leaderTel();return t?esc(t):''}
+  if(k==='hotel'){const i=todayIdx();const h=i>=0?DAYS[i].hotel:'';const j=HOTEL_JP[h];return j?`${j[0]}<br>${j[2]}`:''}
+  return ''}
+function renderPhrases(){const b=$('#phraseBox');if(!b)return;b.innerHTML=PHRASES.map((p,i)=>`<button type="button" data-ph="${i}"><span class="ja" lang="ja">${p[0]}</span><span class="zh">${p[1]}</span></button>`).join('')}
+function showPhrase(i){const p=PHRASES[i];if(!p)return;const ex=phraseExtra(p[2]);const d=document.createElement('div');d.className='phfull';d.setAttribute('role','dialog');d.setAttribute('aria-label',p[1]);
+  d.innerHTML=`<div class="ja" lang="ja">${p[0]}</div>${ex?`<div class="ex" lang="ja">${ex}</div>`:''}<div class="zh">${p[1]}</div><div class="x">點一下關閉</div>`;
+  d.addEventListener('click',()=>d.remove());document.addEventListener('keydown',function k(e){if(e.key==='Escape'){d.remove();document.removeEventListener('keydown',k)}});document.body.appendChild(d)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b)showPhrase(+b.dataset.ph)});
 function renderNotes(){
+  renderPhrases();
   renderSos();
   const ar=activeRemind(daysLeft());
   $('#reminds').innerHTML=REMIND.map(r=>`<div class="card remind${r.k===ar?' active':''}"><div class="rh"><h3>${r.t}</h3><span>${r.k===ar?'現在':`12/${16-r.k}`}</span></div><ul>${r.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
