@@ -541,6 +541,7 @@ nav.tabs{bottom:var(--cut)}
 /* past weather days */
 .wxpast{all:unset;cursor:pointer;display:block;text-align:center;font-size:13px;color:var(--mute);padding:8px;border:1px dashed var(--line);border-radius:12px}
 .wxpast:focus-visible{outline:2px solid var(--gold)}
+.wx .wc p.norm{margin-top:4px}
 </style>
 
 <div class="app">
@@ -1065,7 +1066,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
   <section class="view" id="v-wx" hidden>
     <h2>天氣預抓</h2>
     <div class="alert" id="wxNote"></div>
-    <div class="card"><div class="eyebrow">平年氣溫＋長期預估</div><p class="sub">色條是 12 月平年氣溫，上面兩行是預估，打開手冊會自動更新（<span id="wxStamp">連不上時顯示上次的數字</span>）。</p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="card"><div class="eyebrow">每日預估</div><p class="sub">一週內的預報比較準，只顯示預報；更遠的日子附上往年平均當參考。打開手冊會自動更新（<span id="wxStamp">連不上時顯示上次的數字</span>）。</p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
     <div class="grid2">
       <div class="mini"><b>洋蔥式穿搭</b><p>發熱衣＋毛衣＋防風外套，室內暖氣很強，要能隨時脫。</p></div>
@@ -1891,6 +1892,8 @@ const WX=[
 // AccuWeather 福岡市長期預估（2026/11/30 抓取，°C）
 const ACCU={'12/16':['多雲',11,7],'12/17':['陣雨',13,8],'12/18':['多雲',12,8],'12/19':['多雲',14,7],'12/20':['少量降雨',14,6],'12/21':['少量降雨',11,3],'12/22':['多雲',9,3]};
 const f2c=c=>c;
+// 一天去兩個地方的日子，每個地方的預報 [地點,描述,低,高,下雨%]（網站打開時自動抓）
+const WXP={};
 // GFS 系集延伸預估（31 組中位數；降雨＝31 組裡日雨量超過 1mm 的比例），2026/11/30 抓取
 const GFS={'12/16':['長崎',7,12,35],'12/17':['佐世保',7,11,35],'12/18':['大分',4,10,32],'12/19':['福岡',7,11,42],'12/20':['福岡',7,11,52],'12/21':['福岡',6,11,42],'12/22':['福岡',5,10,58]};
 const wxIcon=c=>/雨/.test(c)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 15a4 4 0 0 1-.6-8A6 6 0 0 1 18 6a4.5 4.5 0 0 1-.5 9z"/><path d="M9 19l-1 2M13 19l-1 2M17 19l-1 2"/></svg>':/晴/.test(c)?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="3.5"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1"/><path d="M10 19a3.5 3.5 0 0 1-.4-7A5 5 0 0 1 19 12a3.5 3.5 0 0 1-.5 7z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/></svg>';
@@ -1916,14 +1919,19 @@ function todayWxHTML(d){
   <p class="sub">打開手冊時自動抓最新預報，詳細看「天氣」分頁。</p></div>`;
 }
 let wxShowPast=false;
+const wxAhead=d=>{const n=now(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((new Date(2026,11,+d.slice(3))-t)/864e5)};
+const wxLine=(name,desc,lo,hi,rain)=>`<div class="accu ${/雨/.test(desc)?'rain':''}">${wxIcon(desc)}<span>${name?name+'　':''}${desc}${rain!=null?`・雨 ${rain}%`:''}</span><b>${lo}°～${hi}°</b></div>`;
 document.addEventListener('click',e=>{if(e.target.closest('[data-wxpast]')){wxShowPast=!wxShowPast;renderWx()}});
 function renderWx(){
   const dl=daysLeft();
   $('#wxNote').innerHTML=dl>10?`<b>現在距離出發還有 ${dl} 天</b>，預報還不準，先當作打包的參考。`:dl>0?`<b>快出發了！</b>打包前再看一下預估。`:`<b>旅途中</b>打開手冊就是最新預估。`;
-  const lo=0,hi=16,pct=v=>(v-lo)/(hi-lo)*100;
   const ti=todayIdx(),cut=ti>=0?Math.max(0,WX.findIndex(w=>w[0]===DAYS[ti].d)):0,shown=wxShowPast?WX:WX.slice(cut);
   const pastBtn=cut>0?`<button type="button" class="wxpast" data-wxpast>${wxShowPast?'收起已經過去的日子':`已經過去的 ${cut} 天收起來了，點這裡看`}</button>`:'';
-  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=pastBtn+shown.map(w=>`<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc"><div class="tnum"><span class="lo">${w[5].toFixed(1)}°</span><span class="hi">${w[4].toFixed(1)}°</span></div><div class="tbar"><i style="left:${pct(w[5])}%;width:${pct(w[4])-pct(w[5])}%"></i></div><p>平年值／參考觀測站：${w[3]}</p>${ACCU[w[0]]?`<div class="accu ${/雨/.test(ACCU[w[0]][0])?'rain':''}">${wxIcon(ACCU[w[0]][0])}<span>${ACCU[w[0]][0]}</span><b>${f2c(ACCU[w[0]][2])}°～${f2c(ACCU[w[0]][1])}°</b></div>`:''}${GFS[w[0]]?`<div class="accu gfs"><span class="gtag">GFS</span><span>${GFS[w[0]][0]}・雨 ${GFS[w[0]][3]}%</span><b>${GFS[w[0]][1]}°～${GFS[w[0]][2]}°</b></div>`:''}<span class="wear">${w[6]}</span></div></div>`).join('');
+  {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=pastBtn+shown.map(w=>{
+    const a=ACCU[w[0]],g=GFS[w[0]],near=a&&wxAhead(w[0])<=7,mp=near&&WXP[w[0]]&&WXP[w[0]].length>1?WXP[w[0]]:null;
+    const fc=mp?mp.map(p=>wxLine(p[0],p[1],p[2],p[3],p[4])).join(''):a?wxLine('',a[0],f2c(a[2]),f2c(a[1]),g?g[3]:null):'';
+    const norm=near?'':`<p class="norm">往年 12 月平均 ${Math.round(w[5])}°～${Math.round(w[4])}°</p>`;
+    return `<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc">${fc}${norm}<span class="wear">${w[6]}</span></div></div>`}).join('');
 }
 const TPF={jt:['J-TaxRefund',1],jp:['JPrefund',1],gb:['Global Blue',1],planet:['Global Tax Free-Planet',0],gbnc:['Global Blue（這家店不提供現金）',0],pie:['PIE VAT',0],ocean:['Ocean',0],any:['看收據上的平台',1]};
 function taxCalc(){
@@ -1966,12 +1974,14 @@ const sz=i%3===0?4+Math.random()*3:10+Math.random()*10;
 e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*55}%;--s:${sz}px;--c:${C[i%C.length]};--d:${4+Math.random()*4}s;--dl:${-Math.random()*8}s;--x:${(Math.random()*40-20).toFixed(0)}px`;
 box.appendChild(e)}})();
 
-/* ---------- live weather (GitHub Pages copy): fetch Open-Meteo on open, same rules as the old 05:00 cloud update ---------- */
+/* ---------- live weather (GitHub Pages copy): fetch Open-Meteo on open ---------- */
+/* 每天主要城市寫進 ACCU / GFS；一天去兩個地方以上的日子，另外把每個地方寫進 WXP */
 (()=>{
-  const LAT='32.75,33.08,33.28,33.59',LON='129.87,129.79,131.49,130.40';
-  const CITY=['長崎','佐世保','大分','福岡'];
+  const PTS=[['長崎',32.75,129.87],['佐世保',33.08,129.79],['大分',33.28,131.49],['福岡',33.59,130.40],['小倉',33.88,130.88],['柳川',33.16,130.41],['太宰府',33.51,130.53]];
+  const LAT=PTS.map(p=>p[1]).join(','),LON=PTS.map(p=>p[2]).join(',');
   const DAYS7=['12/16','12/17','12/18','12/19','12/20','12/21','12/22'];
-  const loc=d=>Math.min(3,+d.slice(3)-16);
+  const MAIN={'12/16':0,'12/17':1,'12/18':2,'12/19':3,'12/20':3,'12/21':3,'12/22':3};
+  const MULTI={'12/19':[4,3],'12/20':[5,6]};
   const iso=d=>'2026-'+d.replace('/','-');
   const jst=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
   if(jst>'2026-12-22')return;
@@ -1980,30 +1990,36 @@ box.appendChild(e)}})();
   const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
   const R=v=>v==null?null:Math.round(v);
   const arr=j=>Array.isArray(j)?j:[j];
-  const urlA=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&models=ecmwf_ifs025,gfs_seamless,jma_seamless&timezone=Asia%2FTokyo&forecast_days=16`;
+  const urlA=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&models=ecmwf_ifs025,gfs_seamless&timezone=Asia%2FTokyo&forecast_days=16`;
   const start=jst>'2026-12-16'?jst:'2026-12-16';
   const urlB=`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${LAT}&longitude=${LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&models=gfs05&timezone=Asia%2FTokyo&start_date=${start}&end_date=2026-12-22`;
   const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(()=>null);
   Promise.all([get(urlA),get(urlB)]).then(([A,B])=>{
     if(!A&&!B)return;
-    let changed=false;
-    for(const d of todo){
-      const i=loc(d),day=iso(d);
-      // B: GFS ensemble members
+    // one point, one day -> g:[lo,hi,rain%] from the GFS ensemble; a:[desc,hi,lo] from ECMWF, then GFS, then the ensemble median
+    const calc=(i,day)=>{
       let bLo=null,bHi=null,bRain=null;
       if(B){const b=arr(B)[i],k=b&&b.daily&&b.daily.time?b.daily.time.indexOf(day):-1;
         if(k>=0){const pick=p=>Object.keys(b.daily).filter(x=>x===p||x.startsWith(p+'_member')).map(x=>b.daily[x][k]);
           bHi=med(pick('temperature_2m_max'));bLo=med(pick('temperature_2m_min'));
-          const pr=pick('precipitation_sum').filter(v=>v!=null);if(pr.length)bRain=Math.round(pr.filter(v=>v>1).length/pr.length*100);
-          if(bLo!=null&&bHi!=null&&bRain!=null){GFS[d]=[CITY[i],R(bLo),R(bHi),bRain];changed=true}}}
-      // A: deterministic, ECMWF first, then GFS, then ensemble median
+          const pr=pick('precipitation_sum').filter(v=>v!=null);if(pr.length)bRain=Math.round(pr.filter(v=>v>1).length/pr.length*100)}}
       let hi=null,lo=null,desc=null;
       if(A){const a=arr(A)[i],k=a&&a.daily&&a.daily.time?a.daily.time.indexOf(day):-1;
         if(k>=0)for(const m of ['ecmwf_ifs025','gfs_seamless']){const v=f=>{const s=a.daily[f+'_'+m];return s?s[k]:null};
           if(v('temperature_2m_max')!=null&&v('temperature_2m_min')!=null){hi=v('temperature_2m_max');lo=v('temperature_2m_min');desc=code2zh(v('weather_code'));
             if(desc==null){const o=m==='ecmwf_ifs025'?'gfs_seamless':'ecmwf_ifs025',s=a.daily['weather_code_'+o];desc=code2zh(s?s[k]:null)}break}}}
       if(hi==null&&bHi!=null){hi=bHi;lo=bLo;desc=bRain!=null&&bRain>=50?'可能下雨':'多雲'}
-      if(hi!=null&&lo!=null){ACCU[d]=[desc||'多雲',R(hi),R(lo)];changed=true}
+      return {g:bLo!=null&&bHi!=null&&bRain!=null?[R(bLo),R(bHi),bRain]:null,a:hi!=null&&lo!=null?[desc||'多雲',R(hi),R(lo)]:null};
+    };
+    let changed=false;
+    for(const d of todo){
+      const day=iso(d),i=MAIN[d],r=calc(i,day);
+      if(r.g){GFS[d]=[PTS[i][0],...r.g];changed=true}
+      if(r.a){ACCU[d]=r.a;changed=true}
+      if(MULTI[d]&&typeof WXP==='object'){
+        const rows=MULTI[d].map(j=>{const x=calc(j,day);return x.a?[PTS[j][0],x.a[0],x.a[2],x.a[1],x.g?x.g[2]:null]:null});
+        if(rows.every(Boolean)){WXP[d]=rows;changed=true}
+      }
     }
     if(!changed)return;
     const t=new Date(Date.now()+9*3600e3),stamp=(t.getUTCMonth()+1)+'/'+t.getUTCDate()+' '+String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');
