@@ -483,6 +483,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(
 #recapBody{display:flex;flex-direction:column;gap:14px}
 #recapBody>.rc-btn,#todayBody>.rc-btn{width:100%}
 @media (prefers-reduced-motion:reduce){.inv .snow{display:none}}
+.moved{display:flex;flex-direction:column;gap:2px;margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:var(--holly);color:var(--onaccent);text-decoration:none;box-shadow:var(--shadow)}.moved b{font-size:17px}.moved span{font-size:13px;opacity:.95}
 /* 底部被外框切掉時往上墊（--cut 由 viewport probe 算出） */
 :root{--cut:0px}
 .app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px) + var(--cut))}
@@ -1314,8 +1315,9 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
     window.__cut=cut;document.documentElement.style.setProperty('--cut',cut+'px')},{threshold:th}).observe(p)})();
 </script>
 <script>
-/* the invitation no longer pops up on its own: it opens from the Today card */
-document.getElementById('inv').hidden=true;
+/* first-visit gate: pop the invitation once; after 我同意 it only opens from the Today card */
+(()=>{let seen=false;try{seen=localStorage.getItem('kyu-invited')==='true'}catch(e){}
+  const inv=document.getElementById('inv');if(seen)inv.hidden=true;else document.documentElement.style.overflow='hidden';})();
 </script>
 
 <script>
@@ -1659,8 +1661,11 @@ function renderRecap(){
   $('#ltrGo').addEventListener('click',close);
   box.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)close()});
   openLetter=show;
-  /* no auto delivery: the Today card shows up at 11:30; re-render Today then if the app is open */
-  if(!letterOpen()){const t=setInterval(()=>{if(letterOpen()){clearInterval(t);if(!$('#v-today').hidden)renderToday()}},20000)}
+  /* deliver once on its own: on load if already past 11:30, or the moment 11:30 arrives while the app is open */
+  const invSeen=()=>{try{return localStorage.getItem('kyu-invited')==='true'}catch(e){return true}};
+  const tryDeliver=()=>{if(letterOpen()&&!letterRead()&&invSeen()&&box.hidden&&$('#inv').hidden){show();if(!$('#v-today').hidden)renderToday();return true}return false};
+  let shown=letterOpen();
+  setTimeout(()=>{if(!tryDeliver()){const t=setInterval(()=>{if(letterOpen()&&!shown){shown=true;if(!$('#v-today').hidden)renderToday()}if(tryDeliver()||letterRead())clearInterval(t)},20000)}},0)
 })();
 
 /* ---------- invitation ---------- */
