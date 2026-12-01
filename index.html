@@ -501,6 +501,23 @@ nav.tabs{bottom:var(--cut)}
 .invcard{top:calc(50% - 32px + (var(--sat) - var(--sab)) / 2);max-height:calc(100% - 112px - var(--sat) - var(--sab))}
 @media (max-width:380px){.two,.grid2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* sos */
+.sosgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sosbtn{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);background:var(--fog);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.sosbtn b{font-size:22px;font-family:var(--f-mono);letter-spacing:.02em;color:var(--holly);overflow-wrap:anywhere}
+.sosbtn span{font-size:13px;color:var(--mute)}
+.sosbtn.hot{border:2px solid var(--holly)}
+.soslist{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.soslist a{color:var(--gold);font-family:var(--f-mono);font-weight:700;text-decoration:none;white-space:nowrap}
+.myin{display:flex;flex-direction:column;gap:10px}
+.myin label,.myin .lbl{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:6px}
+.myin input{font:inherit;font-size:16px;color:var(--ink);background:var(--fog);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box;min-width:0}
+.carpick{display:flex;gap:8px}
+.carpick button{flex:1;font:inherit;font-size:15px;font-weight:800;border-radius:12px;padding:10px 0;border:1px solid var(--line);background:var(--fog);color:var(--ink);cursor:pointer}
+.carpick button[aria-pressed="true"]{background:var(--holly);border-color:var(--holly);color:var(--card)}
+.mycar{font-size:14px}
+.mycar b{color:var(--holly)}
+@media (max-width:340px){.sosgrid{grid-template-columns:1fr}}
 </style>
 
 <div class="app">
@@ -1172,6 +1189,31 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
       <div class="oline"><span class="on">四</span><div><b>用鼓勵代替責備</b><small>保持好心情、不破壞團體氣氛，多給彼此情緒價值</small></div></div>
     </div></div>
 
+    <h2>緊急時</h2>
+    <div id="sosBox" style="display:flex;flex-direction:column;gap:12px"></div>
+
+    <div class="card">
+      <h3>走散了怎麼辦</h3>
+      <div class="tips">
+        <div class="tip"><i>1</i><span><b>原地不動</b>，不要自己到處找，等大家回來找你</span></div>
+        <div class="tip"><i>2</i><span>打電話或 LINE 給領隊；手機沒網路，請店員或車站人員幫忙打</span></div>
+        <div class="tip"><i>3</i><span>聯絡不上又等不到人：到<b>下一個集合地點</b>等；不知道在哪，就回<b>今晚住的飯店大廳</b></span></div>
+        <div class="tip"><i>4</i><span>每天帶一張當晚飯店的名片（有日文地址），迷路時拿給計程車司機或警察看</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>東西掉了怎麼辦</h3>
+      <div class="tips">
+        <div class="tip"><i>1</i><span><b>掉在車站或電車上</b>：到站務員窗口，說出搭車時間、車次、車廂</span></div>
+        <div class="tip"><i>2</i><span><b>掉在路上或店裡</b>：到最近的派出所（交番）報案，拿報案證明，保險理賠要用</span></div>
+        <div class="tip"><i>3</i><span><b>錢包、信用卡</b>：先打給發卡銀行停卡，再報案</span></div>
+        <div class="tip"><i>4</i><span><b>手機</b>：用別人的手機登入「尋找裝置」，並告訴領隊</span></div>
+        <div class="tip"><i>5</i><span><b>護照</b>：先到派出所報案拿證明，再聯絡駐福岡辦事處申請補發或回國用的證明；出發前把護照拍照備份</span></div>
+        <div class="tip"><i>6</i><span>不管掉什麼，<b>都先跟領隊說</b>，大家一起想辦法</span></div>
+      </div>
+    </div>
+
     <h2>航班</h2>
     <div class="card hl">
       <div class="hrow"><span class="d">12/16</span><span class="nm"><b>BR106</b> 桃園 T2 08:00 → 福岡 11:15</span><span class="badge">去程</span></div>
@@ -1464,6 +1506,35 @@ const REMIND=[
  {k:1,t:'出發前 1 天',li:['完成打包，確認 2–3 天衣物包已放進行李箱','確認護照、錢包','再次確認去機場的交通：幾點出門、搭什麼車','行動電源放隨身行李','確認液體與航空公司行李規定']},
 ];
 function activeRemind(dl){if(dl<=0)return null;if(dl<=1)return 1;if(dl<=3)return 3;if(dl<=7)return 7;return null}
+/* ---------- sos / my info (stored only on this phone) ---------- */
+const telHref=t=>'tel:'+String(t||'').replace(/[^0-9+]/g,'');
+const SOS=[['110','警察'],['119','救護車・火警']];
+function leaderTel(){return String(store.get('leaderTel','')||'').trim()}
+function myCarHTML(){const c=store.get('myCar',0),m=String(store.get('carMates','')||'').trim();
+  return c?`<p class="mycar">我坐 <b>${c} 號車</b>${m?'，同車：'+esc(m):''}</p>`:''}
+function backupSpot(d){return d==='12/22'?'福岡機場國際線航廈的長榮航空櫃檯':'今晚住的 '+(DAYS.find(x=>x.d===d)||{}).hotel+' 大廳'}
+function sosBtns(){const lt=leaderTel();
+  return `<div class="sosgrid">${SOS.map(([n,l])=>`<a class="sosbtn hot" href="tel:${n}"><b>${n}</b><span>${l}</span></a>`).join('')}${lt?`<a class="sosbtn" href="${telHref(lt)}"><b style="font-size:16px">${esc(lt)}</b><span>打給領隊</span></a>`:''}</div>`}
+function renderSos(){const box=$('#sosBox');if(!box)return;
+  const c=store.get('myCar',0);
+  box.innerHTML=`<div class="card"><h3>緊急電話</h3><p class="sub">點一下就能撥。日本手機或在日本開通的號碼都能打。</p>${sosBtns()}
+  <div class="soslist">
+    <div>台北駐大阪經濟文化辦事處 福岡分處<br><span class="sub">急難救助（真的緊急才打）</span> <a href="tel:+819019229740">090-1922-9740</a><br><span class="sub">上班時間</span> <a href="tel:+81927342810">092-734-2810</a></div>
+    <div>外交部急難救助（免付費，公用電話不能打）<br><a href="tel:00101080008850885">001-010-800-0885-0885</a></div>
+    <div>日本觀光局旅客熱線（24 小時，有中文）<br><a href="tel:+815038162787">050-3816-2787</a></div>
+  </div>
+  <p class="sub">打 110、119 時先說「Chinese, please」或「English, please」，再說地點：看附近的地址牌、車站名或飯店名片。</p></div>
+  <div class="card myin"><h3>我的資料</h3><p class="sub">只存在你這支手機，不會上傳，也不會出現在網站上。說明會時一起填。</p>
+    <label>領隊的日本電話<input id="inLeader" type="tel" inputmode="tel" autocomplete="off" placeholder="說明會時抄下來填這裡" value="${esc(leaderTel())}"></label>
+    <div class="lbl" role="group" aria-label="我坐幾號計程車">我坐幾號計程車<div class="carpick">${[1,2,3].map(n=>`<button type="button" data-car="${n}" aria-pressed="${c===n}">${n} 號車</button>`).join('')}</div></div>
+    <label>同車的人<input id="inMates" type="text" autocomplete="off" placeholder="例如：媽媽、阿姨" value="${esc(store.get('carMates',''))}"></label>
+  </div>`}
+function sosMiniHTML(d){
+  return `<div class="card"><h3>緊急時</h3>${sosBtns()}${myCarHTML()}<p class="sub">走散了：原地不動，打給領隊；聯絡不上就到下一個集合地點，或到${esc(backupSpot(d))}。</p><button class="btn" data-go="notes">走散、東西掉了怎麼辦</button></div>`}
+document.addEventListener('input',e=>{if(e.target.id==='inLeader')store.set('leaderTel',e.target.value);if(e.target.id==='inMates')store.set('carMates',e.target.value)});
+document.addEventListener('change',e=>{if(e.target.id==='inLeader'||e.target.id==='inMates')renderSos()});
+document.addEventListener('click',e=>{const b=e.target.closest('.carpick [data-car]');if(!b)return;const n=+b.dataset.car;store.set('myCar',store.get('myCar',0)===n?0:n);renderSos()});
+
 function renderToday(){
   const dl=daysLeft(),ti=todayIdx();let body=invCardHTML()+letterCardHTML();
   if(ti>=0){
@@ -1480,6 +1551,7 @@ function renderToday(){
     body+=todayWxHTML(D.d);
     if(D.alert)body+=`<div class="mustdo"><span>${esc(D.alert[0])}</span><div><b>${esc(D.alert[1])}</b></div></div>`;
     if(keys.length)body+=`<div class="card"><h3>今天的重要時間</h3><div class="legend"><span><i style="background:var(--holly)"></i>必搭・集合</span><span><i class="mk-resv" style="background:var(--gold)"></i>已訂位的餐廳</span><span><i class="mk-bf" style="background:var(--pine)"></i>早餐</span></div><div class="tl">${keys.map(e=>evHTML(e).replace('<div class="ev','<div class="ev k-'+kind(e))).join('')}</div></div>`;
+    body+=sosMiniHTML(D.d);
     if(D.tips.length)body+=`<div class="card"><h3>今天的提醒</h3><div class="tips">${D.tips.map((t,k)=>`<div class="tip"><i>${k+1}</i><span>${esc(t)}</span></div>`).join('')}</div></div>`;
   }else if(dl>0){
     $('#heroEye').textContent='距離出發';
@@ -1487,6 +1559,7 @@ function renderToday(){
     $('#heroSub').textContent='12/16（三）08:00 桃園機場二航廈起飛・長榮 BR106';
     const ar=activeRemind(dl);const r=REMIND.find(x=>x.k===ar);
     if(r)body+=`<div class="card remind active"><div class="rh"><h3>現在該做的事</h3><span>${r.t}</span></div><ul>${r.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    if(!leaderTel()||!store.get('myCar',0))body+=`<div class="card"><h3>出發前先填好</h3><p class="sub">領隊電話、自己坐幾號計程車，只存在你這支手機。</p><button class="btn" data-go="notes">去填寫</button></div>`;
     const p=packPct();
     body+=`<div class="card"><div class="row" style="justify-content:space-between"><h3>我的行李進度</h3><span class="code">${p}%</span></div><div class="prog"><i style="width:${p}%"></i></div><button class="btn" data-go="pack">去整理行李</button></div>`;
     body+=`<div class="card"><h3>旅途中最重要的時間</h3><div class="tl">${[
@@ -1579,6 +1652,7 @@ $('#share').addEventListener('input',calc);$('#rate').addEventListener('input',c
 
 /* ---------- notes ---------- */
 function renderNotes(){
+  renderSos();
   const ar=activeRemind(daysLeft());
   $('#reminds').innerHTML=REMIND.map(r=>`<div class="card remind${r.k===ar?' active':''}"><div class="rh"><h3>${r.t}</h3><span>${r.k===ar?'現在':`12/${16-r.k}`}</span></div><ul>${r.li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 }
