@@ -1062,16 +1062,7 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
   <section class="view" id="v-wx" hidden>
     <h2>天氣預抓</h2>
     <div class="alert" id="wxNote"></div>
-    <div class="card"><div class="eyebrow">平年氣溫＋長期預估</div><p class="sub">色條是 12 月平年氣溫；圖示那一行是 Windy 同模式預報（ECMWF，缺的日子用 GFS）；「GFS」那一行是 GFS 31 組系集的中位數，地點照當天住的城市。每次打開手冊自動抓最新預報（<span id="wxStamp">連不上時顯示上次的數字</span>）。</p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
-      <p class="sub">日本氣象廳 1991–2020 年 12 月平均。豪斯登堡用佐世保、別府用大分、小倉與柳川太宰府用福岡的資料估計。</p>
-    </div>
-    <div class="card"><h3>最新預報</h3><p class="sub">出發前一週再點進去看，會開新分頁到日本氣象廳。</p>
-      <div class="links">
-        <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=420000" target="_blank" rel="noopener">長崎縣（長崎、豪斯登堡）<span>12/16–17 ↗</span></a>
-        <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=440000" target="_blank" rel="noopener">大分縣（別府）<span>12/18 ↗</span></a>
-        <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=400000" target="_blank" rel="noopener">福岡縣（小倉、福岡、柳川）<span>12/19–22 ↗</span></a>
-        <a href="https://www.accuweather.com/zh/jp/fukuoka-shi/223544/december-weather/223544?year=2026" target="_blank" rel="noopener">AccuWeather 福岡 12 月<span>長期預估 ↗</span></a>
-      </div>
+    <div class="card"><div class="eyebrow">平年氣溫＋長期預估</div><p class="sub">色條是 12 月平年氣溫，上面兩行是預估，打開手冊會自動更新（<span id="wxStamp">連不上時顯示上次的數字</span>）。</p><div id="wxDays" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
     <div class="grid2">
       <div class="mini"><b>洋蔥式穿搭</b><p>發熱衣＋毛衣＋防風外套，室內暖氣很強，要能隨時脫。</p></div>
@@ -1923,7 +1914,7 @@ function todayWxHTML(d){
 }
 function renderWx(){
   const dl=daysLeft();
-  $('#wxNote').innerHTML=dl>10?`<b>現在距離出發還有 ${dl} 天</b>，預報還不準。下面是 12 月的平年氣溫，可以先當作打包的參考；出發前一週再看最新預報。`:dl>0?`<b>快出發了！</b>請點下方「最新預報」確認實際天氣，再調整行李。`:`<b>旅途中</b>請以下方「最新預報」為準。`;
+  $('#wxNote').innerHTML=dl>10?`<b>現在距離出發還有 ${dl} 天</b>，預報還不準，先當作打包的參考。`:dl>0?`<b>快出發了！</b>打包前再看一下預估。`:`<b>旅途中</b>打開手冊就是最新預估。`;
   const lo=0,hi=16,pct=v=>(v-lo)/(hi-lo)*100;
   {const st=document.getElementById('wxStamp');if(st&&window.__wxStamp)st.textContent=window.__wxStamp+' 抓取'}$('#wxDays').innerHTML=WX.map(w=>`<div class="wx"><div class="wd">${w[0]}<span class="wk">（${w[1]}）</span><small>${w[2]}</small></div><div class="wc"><div class="tnum"><span class="lo">${w[5].toFixed(1)}°</span><span class="hi">${w[4].toFixed(1)}°</span></div><div class="tbar"><i style="left:${pct(w[5])}%;width:${pct(w[4])-pct(w[5])}%"></i></div><p>平年值／參考觀測站：${w[3]}</p>${ACCU[w[0]]?`<div class="accu ${/雨/.test(ACCU[w[0]][0])?'rain':''}">${wxIcon(ACCU[w[0]][0])}<span>${ACCU[w[0]][0]}</span><b>${f2c(ACCU[w[0]][2])}°～${f2c(ACCU[w[0]][1])}°</b></div>`:''}${GFS[w[0]]?`<div class="accu gfs"><span class="gtag">GFS</span><span>${GFS[w[0]][0]}・雨 ${GFS[w[0]][3]}%</span><b>${GFS[w[0]][1]}°～${GFS[w[0]][2]}°</b></div>`:''}<span class="wear">${w[6]}</span></div></div>`).join('');
 }
