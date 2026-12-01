@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>九州旅伴手冊</title>
+<script>try{if(!localStorage.getItem("kyu-theme"))document.documentElement.dataset.theme="dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -60,7 +61,8 @@ html[data-size="lg"] .app{padding-bottom:calc(110px + env(safe-area-inset-bottom
 @keyframes fade{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
 h2{font-family:var(--f-display);font-weight:900;font-size:22px;margin:4px 0 0;text-wrap:balance}
 /* 避免最後一行只剩一兩個字 */
-p,li,small,td,th,dd,blockquote,h3,.tip,.mustdo,.alert,.nextmust,.ev .b,.next>div,.mrow>div,.bfline>span,.step>div{text-wrap:balance;word-break:keep-all;overflow-wrap:break-word}
+p,li,small,td,th,dd,blockquote,h3,.tip,.mustdo,.alert,.nextmust,.ev .b,.next>div,.mrow>div,.bfline>span,.step>div{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.next>div,.mrow>div,.step>div,.ev .b,.bfline>span{min-width:0}
 .step>div,.mrow>div,.oline>div,.tip>span{min-width:0}
 h3{font-size:15px;margin:0;font-weight:700}
 .sub{color:var(--mute);font-size:13px;margin:0}
@@ -195,6 +197,7 @@ details.cat:not([open]){gap:0}
 .mustdo{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--holly);background:color-mix(in srgb,var(--holly) 12%,var(--card));border-radius:16px;padding:14px;animation:mustGlow 2.4s ease-in-out infinite}
 .mustdo > span{flex:none;background:var(--holly);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:2px;white-space:nowrap}
 .mustdo b{font-size:16px}.mustdo p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.mustdo>div{flex:1;min-width:0}.mustdo b,.mustdo p{overflow-wrap:anywhere}
 @keyframes mustGlow{0%,100%{box-shadow:0 0 0 color-mix(in srgb,var(--holly) 0%,transparent)}50%{box-shadow:0 0 18px color-mix(in srgb,var(--holly) 45%,transparent)}}
 .alert{border-left:4px solid var(--holly);background:color-mix(in srgb,var(--holly) 8%,var(--card));border-radius:12px;padding:12px 14px;font-size:14px}
 .alert b{color:var(--holly)}
@@ -319,6 +322,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(
 .legend i.mk-resv{border-radius:2px}.legend i.mk-bf{border-radius:1px;transform:rotate(45deg) scale(.85);margin-right:5px}
 .budget table{font-size:13px}
 .budget th,.budget td{padding:6px 3px}
+@media (max-width:360px){.budget th,.budget td{padding:6px 1px}}
 .budget thead th{font-size:12px;color:var(--mute);font-weight:700}
 .budget th.num{text-align:right}
 .budget tfoot th,.budget tfoot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:800}
@@ -413,7 +417,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(
 .invcard .body .sign{text-align:right;font-size:13px}
 .invcard .fine{margin-top:6px;padding:12px;border:1px dashed #d8cfba;border-radius:12px;font-size:12px;line-height:1.7;color:#6c7590;display:flex;flex-direction:column;gap:4px}
 .invcard .fine b{color:#1b2748;font-size:12px}
-.invcard .gobar{position:sticky;bottom:0;width:calc(100% + 48px);margin:4px -24px 0;padding:14px 12px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(rgba(255,253,248,0),#fffdf8 30%)}
+.invcard .gobar{position:sticky;bottom:0;align-self:stretch;width:auto;box-sizing:border-box;margin:4px -24px 0;padding:14px 12px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(rgba(255,253,248,0),#fffdf8 30%)}
 .invcard .gobar .btns{display:flex;justify-content:center;align-items:center;gap:12px;min-height:50px}
 .invcard .gobar small{font-size:11px;color:#6c7590}
 .invcard .go{transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
@@ -447,7 +451,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(
 .ltrcard .lbody .xmas{text-align:center;font-weight:800;font-size:17px;letter-spacing:.1em;margin-top:6px}
 .ltrcard .lsign{margin-top:18px;padding-top:14px;border-top:1px dashed #d8cfba;display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;font-size:13px;color:#4f5873;line-height:1.7}
 .ltrcard .lsign b{font-size:14px;color:#1b2748;letter-spacing:.06em}
-.ltrcard .gobar{width:calc(100% + 44px);margin:8px -22px 0}
+.ltrcard .gobar{width:auto;margin:8px -22px 0}
 .ltrcard .go{background:linear-gradient(100deg,#2a3c7a,#1b2748);box-shadow:0 8px 22px rgba(27,39,72,.35)}
 .ltrbtn{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
 .ltrbtn svg{flex:none;width:34px;height:34px;color:var(--gold)}
@@ -1318,8 +1322,8 @@ window.__pxsceneQA=()=>{const d=ctx.getImageData(0,0,cv.width,cv.height).data,u=
     window.__cut=cut;document.documentElement.style.setProperty('--cut',cut+'px')},{threshold:th}).observe(p)})();
 </script>
 <script>
-/* first-visit gate: pop the invitation once; after 我同意 it only opens from the Today card */
-(()=>{let seen=false;try{seen=localStorage.getItem('kyu-invited')==='true'}catch(e){}
+/* first-visit gate: pop the invitation once, only up to 12/15; after 我同意 it only opens from the Today card */
+(()=>{let seen=new Date()>=new Date(2026,11,16);try{seen=seen||localStorage.getItem('kyu-invited')==='true'}catch(e){}
   const inv=document.getElementById('inv');if(seen)inv.hidden=true;else document.documentElement.style.overflow='hidden';})();
 </script>
 
@@ -1337,8 +1341,9 @@ setSize(store.get('size','std'));
 document.querySelectorAll('.fsize button').forEach(b=>b.addEventListener('click',()=>setSize(b.dataset.fs)));
 
 /* ---------- theme ---------- */
-const th=store.get('theme',null);if(th)document.documentElement.dataset.theme=th;
-$('#theme').onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const n=dark?'light':'dark';document.documentElement.dataset.theme=n;store.set('theme',n)};
+const th=store.get('theme','dark');document.documentElement.dataset.theme=th;
+const syncTC=()=>{const c=document.documentElement.dataset.theme==='light'?'#f5f1e8':'#050a1a';document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.removeAttribute('media');m.content=c})};syncTC();
+$('#theme').onclick=()=>{const dark=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const n=dark?'light':'dark';document.documentElement.dataset.theme=n;store.set('theme',n);syncTC()};
 
 /* ---------- itinerary ---------- */
 // tags: must 必搭/集合, resv 已訂位, opt 自選, pay 付款, ship 宅急便
@@ -1665,7 +1670,7 @@ function renderRecap(){
   box.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened)close()});
   openLetter=show;
   /* deliver once on its own: on load if already past 11:30, or the moment 11:30 arrives while the app is open */
-  const invSeen=()=>{try{return localStorage.getItem('kyu-invited')==='true'}catch(e){return true}};
+  const invSeen=()=>{if(new Date()>=new Date(2026,11,16))return true;try{return localStorage.getItem('kyu-invited')==='true'}catch(e){return true}};
   const tryDeliver=()=>{if(letterOpen()&&!letterRead()&&invSeen()&&box.hidden&&$('#inv').hidden){show();if(!$('#v-today').hidden)renderToday();return true}return false};
   let shown=letterOpen();
   setTimeout(()=>{if(!tryDeliver()){const t=setInterval(()=>{if(letterOpen()&&!shown){shown=true;if(!$('#v-today').hidden)renderToday()}if(tryDeliver()||letterRead())clearInterval(t)},20000)}},0)
