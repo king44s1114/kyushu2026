@@ -490,8 +490,11 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:color-mix(
 html[data-size="lg"] .app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px) + var(--cut))}
 nav.tabs{bottom:var(--cut)}
 .toast,.top{bottom:calc(90px + env(safe-area-inset-bottom,0px) + var(--cut))}
-.party,.inv{bottom:var(--cut)}
-.invcard{top:calc(50% - 32px);max-height:calc(100vh - 112px - var(--cut))}
+.party{bottom:var(--cut)}
+/* 邀請函／信：避開瀏海狀態列與底部橫條（加到主畫面時頁面會延伸到狀態列底下） */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+.inv{bottom:var(--cut)}
+.invcard{top:calc(50% - 32px + (var(--sat) - var(--sab)) / 2);max-height:calc(100% - 112px - var(--sat) - var(--sab))}
 @media (max-width:380px){.two,.grid2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
