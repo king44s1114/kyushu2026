@@ -2004,7 +2004,9 @@ box.appendChild(e)}})();
           bHi=med(pick('temperature_2m_max'));bLo=med(pick('temperature_2m_min'));
           const pr=pick('precipitation_sum').filter(v=>v!=null);if(pr.length)bRain=Math.round(pr.filter(v=>v>1).length/pr.length*100)}}
       let hi=null,lo=null,desc=null;
-      if(A){const a=arr(A)[i],k=a&&a.daily&&a.daily.time?a.daily.time.indexOf(day):-1;
+      /* 單一模式超過 10 天只是其中一種可能，改用 31 組系集的中位數 */
+      const ahead=Math.round((Date.parse(day)-Date.parse(jst))/864e5);
+      if(A&&ahead<=10){const a=arr(A)[i],k=a&&a.daily&&a.daily.time?a.daily.time.indexOf(day):-1;
         if(k>=0)for(const m of ['ecmwf_ifs025','gfs_seamless']){const v=f=>{const s=a.daily[f+'_'+m];return s?s[k]:null};
           if(v('temperature_2m_max')!=null&&v('temperature_2m_min')!=null){hi=v('temperature_2m_max');lo=v('temperature_2m_min');desc=code2zh(v('weather_code'));
             if(desc==null){const o=m==='ecmwf_ifs025'?'gfs_seamless':'ecmwf_ifs025',s=a.daily['weather_code_'+o];desc=code2zh(s?s[k]:null)}break}}}
