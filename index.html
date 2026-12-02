@@ -56,6 +56,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 html[data-size="lg"] .app{zoom:1.18}
 html[data-size="lg"] nav.tabs .tabs-in,html[data-size="lg"] .toast,html[data-size="lg"] .top{zoom:1.18}
 html[data-size="xl"] .app{zoom:1.4}
+/* 放大後 sticky 的 top 也會被放大，除回去，才不會在瀏海下面露出一條縫 */
+html[data-size="lg"] header{top:calc(env(safe-area-inset-top,0px) / 1.18)}
+html[data-size="xl"] header{top:calc(env(safe-area-inset-top,0px) / 1.4)}
 html[data-size="xl"] header{flex-wrap:wrap;row-gap:8px}
 html[data-size="xl"] .brand{flex:1 1 100%}
 html[data-size="xl"] .brand b{white-space:nowrap}
