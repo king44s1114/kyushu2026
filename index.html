@@ -137,6 +137,9 @@ h3{font-size:15px;margin:0;font-weight:700}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;border:1px solid currentColor}
 .tag.must{color:var(--holly)}.tag.resv{color:var(--gold)}.tag.opt{color:var(--pine)}.tag.pay{color:var(--gold)}.tag.ship{color:#5b7fb8}
+/* 今天已經過去的行程變淡，一眼看到下一件事 */
+.ev.past{opacity:.42}
+.ev.past .dot::after{background:var(--card)}
 .ev.now .b{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 14%,transparent),transparent);border-radius:10px;padding-left:8px}
 
 .tips{display:flex;flex-direction:column;gap:8px}
@@ -1541,7 +1544,7 @@ function dayHTML(i,live){
   const D=DAYS[i];let nowIdx=-1;
   if(live){const m=now().getHours()*60+now().getMinutes();D.ev.forEach((e,k)=>{const x=toMin(e[0]);if(x!=null&&x<=m)nowIdx=k})}
   return `<div class="dayhead"><div><div class="eyebrow">${D.d}（${D.w}）</div><h2>${esc(D.city)}</h2></div><span class="hotelpill">住 ${esc(D.hotel)}</span></div>
-  <div class="card"><div class="tl">${D.ev.map((e,k)=>evHTML(e,k===nowIdx)).join('')}</div></div>
+  <div class="card"><div class="tl">${D.ev.map((e,k)=>{const s=evHTML(e,k===nowIdx);return nowIdx>=0&&k<nowIdx?s.replace('<div class="ev','<div class="ev past'):s}).join('')}</div></div>
   ${D.tips.length?`<div class="card"><h3>今天的提醒</h3><div class="tips">${D.tips.map((t,k)=>`<div class="tip"><i>${k+1}</i><span>${esc(t)}</span></div>`).join('')}</div></div>`:''}`;
 }
 
@@ -1599,7 +1602,7 @@ function renderToday(){
     if(nx)body+=`<div class="card"><div class="eyebrow">${NXL[kind(nx)]}</div><div class="next k-${kind(nx)}"><div class="t">${esc(nx[0])}</div><div><b>${esc(nx[1])}</b><p class="sub">${esc(nx[2])}</p></div></div>${(()=>{const nm=kind(nx)==='must'?null:keys.find(e=>toMin(e[0])>m&&kind(e)==='must');return nm?`<p class="nextmust">接著必搭 <b>${esc(nm[0])}</b> ${esc(nm[1])}</p>`:''})()}</div>`;
     body+=todayWxHTML(D.d);
     if(D.alert)body+=`<div class="mustdo"><span>${esc(D.alert[0])}</span><div><b>${esc(D.alert[1])}</b></div></div>`;
-    if(keys.length)body+=`<div class="card"><h3>今天的重要時間</h3><div class="legend"><span><i style="background:var(--holly)"></i>必搭・集合</span><span><i class="mk-resv" style="background:var(--gold)"></i>已訂位的餐廳</span><span><i class="mk-bf" style="background:var(--pine)"></i>早餐</span></div><div class="tl">${keys.map(e=>evHTML(e).replace('<div class="ev','<div class="ev k-'+kind(e))).join('')}</div></div>`;
+    if(keys.length)body+=`<div class="card"><h3>今天的重要時間</h3><div class="legend"><span><i style="background:var(--holly)"></i>必搭・集合</span><span><i class="mk-resv" style="background:var(--gold)"></i>已訂位的餐廳</span><span><i class="mk-bf" style="background:var(--pine)"></i>早餐</span></div><div class="tl">${keys.map((e,k)=>{const x=toMin(e[0]),nxt=keys[k+1]?toMin(keys[k+1][0]):null,past=x+90<=m||(nxt!=null&&nxt<=m);return evHTML(e).replace('<div class="ev','<div class="ev k-'+kind(e)+(past?' past':''))}).join('')}</div></div>`;
     body+=sosMiniHTML(D.d);
     if(D.tips.length)body+=`<div class="card"><h3>今天的提醒</h3><div class="tips">${D.tips.map((t,k)=>`<div class="tip"><i>${k+1}</i><span>${esc(t)}</span></div>`).join('')}</div></div>`;
   }else if(dl>0){
