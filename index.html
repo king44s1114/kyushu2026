@@ -63,6 +63,9 @@ html[data-size="xl"] header{flex-wrap:wrap;row-gap:8px}
 html[data-size="xl"] .brand{flex:1 1 100%}
 html[data-size="xl"] .brand b{white-space:nowrap}
 html[data-size="xl"] nav.tabs .tabs-in,html[data-size="xl"] .toast,html[data-size="xl"] .top{zoom:1.4}
+/* 窄手機（多數 Android 是 360 寬）：底部 7 個分頁塞不下 1.4 倍，「宅急便」會斷行，所以底部列放大少一點 */
+@media (max-width:390px){html[data-size="xl"] nav.tabs .tabs-in{zoom:1.25}}
+@media (max-width:340px){html[data-size="xl"] nav.tabs .tabs-in,html[data-size="lg"] nav.tabs .tabs-in{zoom:1.1}}
 html[data-size="lg"] .app,html[data-size="xl"] .app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 
 .view{display:flex;flex-direction:column;gap:14px;padding-block:16px 8px;animation:fade .35s ease}
