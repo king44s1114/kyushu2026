@@ -148,7 +148,7 @@ h3{font-size:15px;margin:0;font-weight:700}
 
 /* next-up */
 .next{display:flex;gap:14px;align-items:center}
-.next .t{font-family:var(--f-mono);font-weight:800;font-size:28px;color:var(--holly);font-variant-numeric:tabular-nums}
+.next .t{flex:none;white-space:nowrap;font-family:var(--f-mono);font-weight:800;font-size:28px;color:var(--holly);font-variant-numeric:tabular-nums}
 
 /* checklist */
 .prog{height:10px;border-radius:5px;background:var(--fog);overflow:hidden}
@@ -1442,6 +1442,7 @@ $('#theme').onclick=()=>{const dark=document.documentElement.dataset.theme?docum
 // tags: must 必搭/集合, resv 已訂位, opt 自選, pay 付款, ship 宅急便
 const DAYS=[
  {d:'12/16',alert:['今晚必做','把在家裝好的 2–3 天衣物包，放進同房共用的中途行李箱'],w:'三',city:'福岡 → 長崎',hotel:'長崎萬豪酒店',ev:[
+  ['06:00','到桃園機場第二航廈・長榮 18–20 號櫃檯','05:30 開櫃，實際櫃檯以機場看板為準；機場捷運來不及，請搭計程車或預約接送',['must']],
   ['08:00','桃園機場二航廈起飛','長榮 BR106',['must']],
   ['11:15','抵達福岡機場','12:15 左右入關'],
   ['12:20','計程車到博多車站','約 15 分鐘，¥1,900–2,500，4 人一台'],
@@ -1554,7 +1555,7 @@ function daysLeft(){const n=now();const a=new Date(n.getFullYear(),n.getMonth(),
 const REMIND=[
  {k:7,t:'出發前 7 天',li:['預約好 12/16 去桃園機場二航廈的車（06:00 前抵達，機場捷運來不及）','確認護照效期與機票','量好行李箱尺寸（長＋寬＋高）','檢查冬季衣物夠不夠','確認 eSIM／SIM 卡／漫遊']},
  {k:3,t:'出發前 3 天',li:['完成機票劃位（出發前 48 小時前免費）','裝好 2–3 天衣物包（12/17 晚–12/19 用，寫上名字）','查看九州天氣','開始整理行李','確認常備藥物','檢查充電設備與行動電源']},
- {k:1,t:'出發前 1 天',li:['完成打包，確認 2–3 天衣物包已放進行李箱','確認護照、錢包','再次確認去機場的交通：幾點出門、搭什麼車','行動電源放隨身行李','確認液體與航空公司行李規定']},
+ {k:1,t:'出發前 1 天',li:['完成打包，確認 2–3 天衣物包已放進行李箱','確認護照、錢包','用長榮 APP 或官網完成線上報到，到機場可直接去 16、17 號自助託運行李','再次確認去機場的交通：06:00 前要到二航廈，幾點出門、搭什麼車','行動電源放隨身行李','確認液體與航空公司行李規定']},
 ];
 function activeRemind(dl){if(dl<=0)return null;if(dl<=1)return 1;if(dl<=3)return 3;if(dl<=7)return 7;return null}
 /* ---------- sos / my info (stored only on this phone) ---------- */
@@ -1747,7 +1748,7 @@ $('#hotels').innerHTML=[
 ].map(h=>`<div class="hrow"><span class="d">${h[0]}</span><span class="nm">${h[1]}${h[2]?`<br><span class="code">${h[2]}</span>`:''}${hjpHTML(h[1])}</span>${h[3]?`<span class="badge">${h[3]}</span>`:''}</div>`).join('');
 
 /* ---------- meet ---------- */
-const MEET_PRE={'12/16':['06:00','到桃園機場第二航廈','08:00 起飛，機場捷運來不及，請搭計程車或預約接送']};
+const MEET_PRE={};
 function renderMeet(){
   const ti=todayIdx();
   $('#meetDays').innerHTML=DAYS.map((D,i)=>{
